@@ -49,3 +49,31 @@ class BootstrapAdminTests(TestCase):
         with patch.dict(os.environ, {'BOOTSTRAP_ADMIN_PASSWORD': ''}):
             with self.assertRaises(ValueError):
                 bootstrap_admin()
+
+
+from django.contrib.auth.models import Group
+from vehicle.models import Staff, Request
+
+class StaffStatusTests(TestCase):
+    def test_status_form_and_assignment_scope(self):
+        group = Group.objects.create(name="STAFF")
+        user = get_user_model().objects.create_user(username="worker")
+        user.groups.add(group)
+        staff = Staff.objects.create(user=user, address="test", mobile="0", status=True)
+        job = Request.objects.create(staff=staff, category="Four Wheeler", vehicle_no="TEST", vehicle_name="Test", vehicle_model="Test", vehicle_brand="Test", problem_description="Test", status="Repairing")
+        self.client.force_login(user)
+        url = f"/staff-update-status/{job.pk}"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["updateStatus"]["status"].value(), "Repairing")
+        response = self.client.post(url, {"status": "Repairing Done"})
+        self.assertEqual(response.status_code, 302)
+        job.refresh_from_db()
+        self.assertEqual(job.status, "Repairing Done")
+        other = get_user_model().objects.create_user(username="other")
+        other.groups.add(group)
+        Staff.objects.create(user=other, address="test", mobile="0", status=True)
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.post(url, {"status": "Approved"}).status_code, 404)
+        

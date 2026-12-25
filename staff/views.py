@@ -5,7 +5,7 @@ from django.contrib.auth.models import Group, User
 from django.db.models import Count, Q
 from django.db.models.functions import ExtractMonth
 from django.http import HttpResponseRedirect
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, get_object_or_404
 
 from vehicle import forms, models
 from vehicle.auth import is_staff
@@ -81,11 +81,11 @@ def staff_work_assigned_view(request):
 @user_passes_test(is_staff)
 def staff_update_status_view(request, pk):
     staff = models.Staff.objects.get(user_id=request.user.id)
-    updateStatus = forms.StaffUpdateStatusForm()
+    enquiry = get_object_or_404(models.Request, id=pk, staff=staff)
+    updateStatus = forms.StaffUpdateStatusForm(initial={"status": enquiry.status})
     if request.method == "POST":
         updateStatus = forms.StaffUpdateStatusForm(request.POST)
         if updateStatus.is_valid():
-            enquiry = models.Request.objects.get(id=pk, staff=staff)
             enquiry.status = updateStatus.cleaned_data["status"]
             enquiry.save()
             return HttpResponseRedirect("/staff-work-assigned")
