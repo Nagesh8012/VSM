@@ -1,5 +1,5 @@
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group, User
+from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Q, Sum
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
@@ -13,7 +13,7 @@ def adminclick_view(request):
     return HttpResponseRedirect("adminlogin")
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_dashboard_view(request):
     enquiry = models.Request.objects.all().order_by("-id")
     customers = [models.Customer.objects.get(id=enq.customer_id) for enq in enquiry if enq.customer_id]
@@ -27,18 +27,18 @@ def admin_dashboard_view(request):
     return render(request, "admin/admin_dashboard.html", context=context)
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_customer_view(request):
     return render(request, "admin/admin_customer.html")
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_view_customer_view(request):
     customers = models.Customer.objects.all()
     return render(request, "admin/admin_view_customer.html", {"customers": customers})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def delete_customer_view(request, pk):
     customer = models.Customer.objects.get(id=pk)
     user = User.objects.get(id=customer.user_id)
@@ -47,7 +47,7 @@ def delete_customer_view(request, pk):
     return redirect("admin-view-customer")
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def update_customer_view(request, pk):
     customer = models.Customer.objects.get(id=pk)
     user = User.objects.get(id=customer.user_id)
@@ -67,7 +67,7 @@ def update_customer_view(request, pk):
     return render(request, "admin/update_customer.html", context=context)
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_add_customer_view(request):
     userForm = forms.CustomerUserForm()
     customerForm = forms.CustomerForm()
@@ -89,32 +89,32 @@ def admin_add_customer_view(request):
     return render(request, "admin/admin_add_customer.html", context=context)
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_view_customer_enquiry_view(request):
     enquiry = models.Request.objects.all().order_by("-id")
     customers = [models.Customer.objects.get(id=enq.customer_id) for enq in enquiry if enq.customer_id]
     return render(request, "admin/admin_view_customer_enquiry.html", {"data": zip(customers, enquiry)})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_view_customer_invoice_view(request):
     enquiry = models.Request.objects.values("customer_id").annotate(Sum("cost"))
     customers = [models.Customer.objects.get(id=enq["customer_id"]) for enq in enquiry if enq["customer_id"]]
     return render(request, "admin/admin_view_customer_invoice.html", {"data": zip(customers, enquiry)})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_staff_view(request):
     return render(request, "admin/admin_staff.html")
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_approve_staff_view(request):
     staff = models.Staff.objects.filter(status=False)
     return render(request, "admin/admin_approve_staff.html", {"staff": staff})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def approve_staff_view(request, pk):
     staffSalary = forms.StaffSalaryForm()
     if request.method == "POST":
@@ -128,7 +128,7 @@ def approve_staff_view(request, pk):
     return render(request, "admin/admin_approve_staff_details.html", {"staffSalary": staffSalary})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_add_staff_view(request):
     userForm = forms.StaffUserForm()
     staffForm = forms.StaffForm()
@@ -154,13 +154,13 @@ def admin_add_staff_view(request):
     return render(request, "admin/admin_add_staff.html", context=context)
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_view_staff_view(request):
     staff = models.Staff.objects.all()
     return render(request, "admin/admin_view_staff.html", {"staff": staff})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def delete_staff_view(request, pk):
     staff = models.Staff.objects.get(id=pk)
     user = User.objects.get(id=staff.user_id)
@@ -169,7 +169,7 @@ def delete_staff_view(request, pk):
     return redirect("admin-view-staff")
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def update_staff_view(request, pk):
     staff = models.Staff.objects.get(id=pk)
     user = User.objects.get(id=staff.user_id)
@@ -189,13 +189,13 @@ def update_staff_view(request, pk):
     return render(request, "admin/update_staff.html", context=context)
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_view_staff_salary_view(request):
     staff = models.Staff.objects.all()
     return render(request, "admin/admin_view_staff_salary.html", {"staff": staff})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def update_salary_view(request, pk):
     staffSalary = forms.StaffSalaryForm()
     if request.method == "POST":
@@ -208,19 +208,19 @@ def update_salary_view(request, pk):
     return render(request, "admin/admin_approve_staff_details.html", {"staffSalary": staffSalary})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_request_view(request):
     return render(request, "admin/admin_request.html")
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_view_request_view(request):
     enquiry = models.Request.objects.all().order_by("-id")
     customers = [models.Customer.objects.get(id=enq.customer_id) for enq in enquiry if enq.customer_id]
     return render(request, "admin/admin_view_request.html", {"data": zip(customers, enquiry)})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def change_status_view(request, pk):
     adminenquiry = forms.AdminApproveRequestForm()
     if request.method == "POST":
@@ -235,14 +235,14 @@ def change_status_view(request, pk):
     return render(request, "admin/admin_approve_request_details.html", {"adminenquiry": adminenquiry})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_delete_request_view(request, pk):
     service_request = models.Request.objects.get(id=pk)
     service_request.delete()
     return redirect("admin-view-request")
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_add_request_view(request):
     enquiry = forms.RequestForm()
     adminenquiry = forms.AdminRequestForm()
@@ -262,13 +262,13 @@ def admin_add_request_view(request):
     return render(request, "admin/admin_add_request.html", context=context)
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_approve_request_view(request):
     enquiry = models.Request.objects.filter(status="Pending")
     return render(request, "admin/admin_approve_request.html", {"enquiry": enquiry})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def approve_request_view(request, pk):
     adminenquiry = forms.AdminApproveRequestForm()
     if request.method == "POST":
@@ -283,14 +283,14 @@ def approve_request_view(request, pk):
     return render(request, "admin/admin_approve_request_details.html", {"adminenquiry": adminenquiry})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_view_service_cost_view(request):
     enquiry = models.Request.objects.all().order_by("-id")
     customers = [models.Customer.objects.get(id=enq.customer_id) for enq in enquiry if enq.customer_id]
     return render(request, "admin/admin_view_service_cost.html", {"data": zip(customers, enquiry)})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def update_cost_view(request, pk):
     updateCostForm = forms.UpdateCostForm()
     if request.method == "POST":
@@ -303,12 +303,12 @@ def update_cost_view(request, pk):
     return render(request, "admin/update_cost.html", {"updateCostForm": updateCostForm})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_staff_attendance_view(request):
     return render(request, "admin/admin_staff_attendance.html")
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_take_attendance_view(request):
     staff = list(models.Staff.objects.filter(status=True))
     aform = forms.AttendanceForm()
@@ -324,7 +324,7 @@ def admin_take_attendance_view(request):
     return render(request, "admin/admin_take_attendance.html", {"staff": staff, "aform": aform})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_view_attendance_view(request):
     form = forms.AskDateForm()
     if request.method == "POST":
@@ -337,13 +337,13 @@ def admin_view_attendance_view(request):
     return render(request, "admin/admin_view_attendance_ask_date.html", {"form": form})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_report_view(request):
     reports = models.Request.objects.filter(Q(status="Repairing Done") | Q(status="Released"))
     return render(request, "admin/admin_report.html", {"reports": reports})
 
 
-@login_required(login_url="adminlogin")
+@staff_member_required(login_url="adminlogin")
 def admin_feedback_view(request):
     feedback = models.Feedback.objects.all().order_by("-id")
     return render(request, "admin/admin_feedback.html", {"feedback": feedback})
